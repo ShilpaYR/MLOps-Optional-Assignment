@@ -1,0 +1,135 @@
+{
+  "status": "DRIFT DETECTED",
+  "drifted_features": [
+    "trip_distance",
+    "pickup_hour",
+    "is_rush_hour",
+    "is_night",
+    "hour_sin",
+    "hour_cos",
+    "fare_amount"
+  ],
+  "stable_features": [
+    "haversine_dist",
+    "passenger_count",
+    "pickup_dow",
+    "is_weekend"
+  ],
+  "drift_ratio": 0.636,
+  "feature_results": {
+    "trip_distance": {
+      "ks_statistic": 0.2413,
+      "ks_p_value": 0.0,
+      "psi": 0.3799,
+      "drifted_ks": true,
+      "drifted_psi": true,
+      "ref_mean": 2.5285,
+      "cur_mean": 4.5806,
+      "mean_shift_pct": 81.16
+    },
+    "haversine_dist": {
+      "ks_statistic": 0.0395,
+      "ks_p_value": 0.4141,
+      "psi": 0.0151,
+      "drifted_ks": false,
+      "drifted_psi": false,
+      "ref_mean": 12.9519,
+      "cur_mean": 12.8064,
+      "mean_shift_pct": 1.12
+    },
+    "passenger_count": {
+      "ks_statistic": 0.0169,
+      "ks_p_value": 0.9986,
+      "psi": 0.0103,
+      "drifted_ks": false,
+      "drifted_psi": false,
+      "ref_mean": 3.4928,
+      "cur_mean": 3.486,
+      "mean_shift_pct": 0.19
+    },
+    "pickup_hour": {
+      "ks_statistic": 0.2225,
+      "ks_p_value": 0.0,
+      "psi": 0.2952,
+      "drifted_ks": true,
+      "drifted_psi": true,
+      "ref_mean": 11.497,
+      "cur_mean": 15.002,
+      "mean_shift_pct": 30.49
+    },
+    "pickup_dow": {
+      "ks_statistic": 0.0415,
+      "ks_p_value": 0.3536,
+      "psi": 0.0128,
+      "drifted_ks": false,
+      "drifted_psi": false,
+      "ref_mean": 3.0032,
+      "cur_mean": 3.156,
+      "mean_shift_pct": 5.09
+    },
+    "is_rush_hour": {
+      "ks_statistic": 0.0658,
+      "ks_p_value": 0.0265,
+      "psi": 0.0198,
+      "drifted_ks": true,
+      "drifted_psi": false,
+      "ref_mean": 0.2902,
+      "cur_mean": 0.356,
+      "mean_shift_pct": 22.67
+    },
+    "is_weekend": {
+      "ks_statistic": 0.0217,
+      "ks_p_value": 0.9709,
+      "psi": 0.0022,
+      "drifted_ks": false,
+      "drifted_psi": false,
+      "ref_mean": 0.2863,
+      "cur_mean": 0.308,
+      "mean_shift_pct": 7.56
+    },
+    "is_night": {
+      "ks_statistic": 0.0779,
+      "ks_p_value": 0.0047,
+      "psi": 0.0291,
+      "drifted_ks": true,
+      "drifted_psi": false,
+      "ref_mean": 0.3379,
+      "cur_mean": 0.26,
+      "mean_shift_pct": 23.07
+    },
+    "hour_sin": {
+      "ks_statistic": 0.2429,
+      "ks_p_value": 0.0,
+      "psi": 0.1897,
+      "drifted_ks": true,
+      "drifted_psi": false,
+      "ref_mean": -0.0006,
+      "cur_mean": -0.2812,
+      "mean_shift_pct": 50657.16
+    },
+    "hour_cos": {
+      "ks_statistic": 0.0619,
+      "ks_p_value": 0.0434,
+      "psi": 0.0663,
+      "drifted_ks": true,
+      "drifted_psi": false,
+      "ref_mean": 0.0018,
+      "cur_mean": 0.0362,
+      "mean_shift_pct": 1863.56
+    },
+    "fare_amount": {
+      "ks_statistic": 0.2644,
+      "ks_p_value": 0.0,
+      "psi": 0.4827,
+      "drifted_ks": true,
+      "drifted_psi": true,
+      "ref_mean": 7.365,
+      "cur_mean": 12.3137,
+      "mean_shift_pct": 67.19
+    }
+  },
+  "ref_rows": 40000,
+  "cur_rows": 500,
+  "checked_at": "2026-05-14T23:31:17.055877",
+  "recommendation": "\u26a0\ufe0f Major drift detected across multiple features. Retrain model immediately."
+}

@@ -1,0 +1,29 @@
+{
+  "run_id": "a847b05381b74dd8a67ef99b4982cb00",
+  "trained_at": "2026-05-14T23:31:12.359927",
+  "feature_cols": [
+    "trip_distance",
+    "haversine_dist",
+    "passenger_count",
+    "pickup_hour",
+    "pickup_dow",
+    "is_rush_hour",
+    "is_weekend",
+    "is_night",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "metrics": {
+    "mae": 0.9123743786781088,
+    "rmse": 1.1399709546129895,
+    "r2": 0.9458915346059873
+  },
+  "params": {
+    "n_estimators": 300,
+    "max_depth": 5,
+    "learning_rate": 0.08,
+    "subsample": 0.85,
+    "min_samples_leaf": 10,
+    "random_state": 42
+  }
+}

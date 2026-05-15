@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC Taxi MLOps — Fare Predictor & Drift Monitor</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --card: #141c2e;
+    --border: rgba(99,180,255,0.13);
+    --accent: #3b82f6;
+    --accent2: #10b981;
+    --accent3: #f59e0b;
+    --danger: #ef4444;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --radius: 12px;
+    --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #3b82f6, #10b981);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  header h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.3px; }
+  header p  { font-size: 0.78rem; color: var(--text3); }
+  .badge {
+    margin-left: auto;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: #60a5fa;
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── NAV TABS ── */
+  .nav { display: flex; gap: 4px; padding: 1rem 2rem 0; border-bottom: 1px solid var(--border); }
+  .nav button {
+    background: none; border: none; color: var(--text3);
+    font-size: 14px; font-weight: 500;
+    padding: 8px 16px; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all .2s;
+  }
+  .nav button:hover { color: var(--text2); }
+  .nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .tab-content { display: none; padding: 2rem; }
+  .tab-content.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .card h2 { font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 1.2rem;
+             text-transform: uppercase; letter-spacing: 0.6px; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.5rem;
+  }
+  .stat-label { font-size: 12px; color: var(--text3); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.4px; text-transform: uppercase; }
+  .stat-val   { font-size: 1.7rem; font-weight: 700; color: var(--text); font-family: var(--mono); }
+  .stat-sub   { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--text3); margin-bottom: 6px; letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: border-color .2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+  }
+  .form-group select option { background: var(--bg3); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 8px; border: none;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #2563eb; transform: translateY(-1px); }
+  .btn-success { background: var(--accent2); color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-warn { background: var(--accent3); color: #fff; }
+  .btn-warn:hover { background: #d97706; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── PREDICTION RESULT ── */
+  #result-panel {
+    display: none;
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(16,185,129,0.05));
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: var(--radius);
+    padding: 2rem;
+    text-align: center;
+    margin-top: 1.5rem;
+  }
+  .fare-display { font-size: 3.5rem; font-weight: 800; color: var(--accent2); font-family: var(--mono); }
+  .fare-range   { color: var(--text3); font-size: 13px; margin-top: 4px; }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 1.2rem; }
+  .feat-item {
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px; padding: 8px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .feat-name  { font-size: 12px; color: var(--text3); }
+  .feat-val   { font-size: 13px; font-weight: 600; font-family: var(--mono); color: var(--text2); }
+
+  /* ── DRIFT ── */
+  .drift-status {
+    display: flex; align-items: center; gap: 12px;
+    padding: 1rem 1.5rem; border-radius: 10px;
+    font-weight: 600; font-size: 15px;
+    margin-bottom: 1.5rem;
+  }
+  .drift-stable { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #34d399; }
+  .drift-alert  { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.3);  color: #f87171; }
+  .drift-none   { background: rgba(100,116,139,0.1); border: 1px solid rgba(100,116,139,0.2); color: var(--text2); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green  { background: #34d399; box-shadow: 0 0 8px #34d399; }
+  .dot-red    { background: #f87171; box-shadow: 0 0 8px #f87171; animation: pulse 1.5s infinite; }
+  .dot-gray   { background: var(--text3); }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .feature-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .feature-row:last-child { border-bottom: none; }
+  .feat-col-name { width: 140px; font-size: 13px; font-family: var(--mono); color: var(--text2); flex-shrink: 0; }
+  .feat-col-bar  { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .feat-col-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+  .fill-ok     { background: var(--accent2); }
+  .fill-warn   { background: var(--accent3); }
+  .fill-drift  { background: var(--danger); }
+  .feat-col-psi  { width: 55px; text-align: right; font-size: 12px; font-family: var(--mono); flex-shrink: 0; }
+  .feat-col-tag  { width: 70px; text-align: right; flex-shrink: 0; }
+  .tag {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+    display: inline-block;
+  }
+  .tag-ok    { background: rgba(16,185,129,0.15); color: #34d399; }
+  .tag-drift { background: rgba(239,68,68,0.15);  color: #f87171; }
+
+  /* ── LOG TABLE ── */
+  .log-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .log-table th { color: var(--text3); font-weight: 500; text-align: left; padding: 8px 12px;
+                  border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .log-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text2); }
+  .log-table tr:hover td { background: rgba(255,255,255,0.025); }
+  .mono { font-family: var(--mono); color: var(--text); }
+
+  /* ── ARCH ── */
+  .arch-flow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 1rem 0; }
+  .arch-box {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 18px; text-align: center;
+    font-size: 13px; font-weight: 500;
+  }
+  .arch-box .icon { font-size: 22px; margin-bottom: 4px; }
+  .arch-box .lbl  { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .arch-arrow { color: var(--text3); font-size: 18px; }
+  .arch-box.highlight { border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.07); }
+
+  /* ── SPINNER ── */
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin .7s linear infinite; display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .grid-2, .form-grid, .grid-4 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── NOTIFICATION ── */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 20px;
+    font-size: 13px; display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 999; max-width: 320px;
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🚕</div>
+    <div>
+      <h1>NYC Taxi MLOps</h1>
+      <p>Maturity Level 2 — Inference &amp; Drift Monitoring</p>
+    </div>
+  </div>
+  <span class="badge">MLOps L2</span>
+</header>
+
+<div class="nav">
+  <button class="active" onclick="switchTab('predict')">🎯 Fare Predictor</button>
+  <button onclick="switchTab('drift')">📊 Drift Monitor</button>
+  <button onclick="switchTab('logs')">📋 Prediction Logs</button>
+  <button onclick="switchTab('arch')">🏗️ Architecture</button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TAB 1: PREDICT
+════════════════════════════════════════════ -->
+<div id="tab-predict" class="tab-content active">
+
+  <div class="grid-4">
+    <div class="stat-card">
+      <div class="stat-label">Model</div>
+      <div class="stat-val" style="font-size:1.2rem">GBM</div>
+      <div class="stat-sub">Gradient Boosting</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">MAE</div>
+      <div class="stat-val" id="stat-mae">—</div>
+      <div class="stat-sub">Mean Abs. Error ($)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">R² Score</div>
+      <div class="stat-val" id="stat-r2">—</div>
+      <div class="stat-sub">Variance explained</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Status</div>
+      <div class="stat-val" id="stat-status" style="font-size:1rem">Checking…</div>
+      <div class="stat-sub" id="stat-trained">—</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Trip Details</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Pickup Hour (0–23)</label>
+          <input type="number" id="pickup_hour" value="8" min="0" max="23">
+        </div>
+        <div class="form-group">
+          <label>Day of Week</label>
+          <select id="pickup_dow">
+            <option value="0">Monday</option>
+            <option value="1">Tuesday</option>
+            <option value="2">Wednesday</option>
+            <option value="3">Thursday</option>
+            <option value="4">Friday</option>
+            <option value="5">Saturday</option>
+            <option value="6">Sunday</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Trip Distance (miles)</label>
+          <input type="number" id="trip_distance" value="3.5" min="0.1" max="50" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Passengers</label>
+          <input type="number" id="passenger_count" value="2" min="1" max="6">
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <h2 style="margin-bottom: 1rem;">Coordinates</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Pickup Latitude</label>
+            <input type="number" id="pickup_lat" value="40.7580" step="0.0001">
+          </div>
+          <div class="form-group">
+            <label>Pickup Longitude</label>
+            <input type="number" id="pickup_lon" value="-73.9855" step="0.0001">
+          </div>
+          <div class="form-group">
+            <label>Dropoff Latitude</label>
+            <input type="number" id="dropoff_lat" value="40.6892" step="0.0001">
+          </div>
+          <div class="form-group">
+            <label>Dropoff Longitude</label>
+            <input type="number" id="dropoff_lon" value="-74.0445" step="0.0001">
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem; display: flex; gap: 12px; align-items: center;">
+        <button class="btn btn-primary" onclick="predict()">
+          <span>Predict Fare</span>
+          <div class="spinner" id="predict-spinner"></div>
+        </button>
+        <button class="btn" style="background:var(--bg3); color:var(--text2);" onclick="fillExample()">
+          Fill Example (JFK)
+        </button>
+      </div>
+
+      <div id="result-panel">
+        <div style="font-size: 13px; color: var(--text3); margin-bottom: 6px;">Estimated Fare</div>
+        <div class="fare-display" id="fare-val">$0.00</div>
+        <div class="fare-range" id="fare-range">Confidence range: $0.00 – $0.00</div>
+        <div style="margin-top: 1rem; font-size: 12px; color: var(--text3); padding-top: 1rem; border-top: 1px solid var(--border); text-align:left;">
+          <strong style="color:var(--text2)">Features Used:</strong>
+          <div class="features-grid" id="features-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quick Examples</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="feat-item" style="cursor:pointer; flex-direction:column; align-items:flex-start; gap:6px; padding: 14px 16px;" onclick="fillRoute('jfk')">
+          <div style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px;">
+            ✈️ Midtown → JFK Airport
+          </div>
+          <div style="font-size:12px; color:var(--text3)">Distance ~18 mi · Rush hour · ~40 min</div>
+        </div>
+        <div class="feat-item" style="cursor:pointer; flex-direction:column; align-items:flex-start; gap:6px; padding: 14px 16px;" onclick="fillRoute('downtown')">
+          <div style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px;">
+            🌆 Times Square → Downtown
+          </div>
+          <div style="font-size:12px; color:var(--text3)">Distance ~5 mi · Evening · ~20 min</div>
+        </div>
+        <div class="feat-item" style="cursor:pointer; flex-direction:column; align-items:flex-start; gap:6px; padding: 14px 16px;" onclick="fillRoute('brooklyn')">
+          <div style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px;">
+            🌉 Manhattan → Brooklyn
+          </div>
+          <div style="font-size:12px; color:var(--text3)">Distance ~8 mi · Late night · ~30 min</div>
+        </div>
+        <div class="feat-item" style="cursor:pointer; flex-direction:column; align-items:flex-start; gap:6px; padding: 14px 16px;" onclick="fillRoute('short')">
+          <div style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px;">
+            🏙️ Short Midtown Hop
+          </div>
+          <div style="font-size:12px; color:var(--text3)">Distance ~1.2 mi · Afternoon · ~8 min</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <h2 style="margin-bottom:1rem">API Example (cURL)</h2>
+        <pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:11px;color:#7dd3fc;overflow-x:auto;line-height:1.6">curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "pickup_hour": 8,
+    "pickup_dow": 1,
+    "trip_distance": 3.5,
+    "passenger_count": 2,
+    "pickup_latitude": 40.7580,
+    "pickup_longitude": -73.9855,
+    "dropoff_latitude": 40.6892,
+    "dropoff_longitude": -74.0445
+  }'</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TAB 2: DRIFT
+════════════════════════════════════════════ -->
+<div id="tab-drift" class="tab-content">
+
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem;">
+    <div>
+      <h2 style="font-size:1.1rem; font-weight:700; margin-bottom:4px;">Data & Target Drift Detection</h2>
+      <p style="font-size:13px; color:var(--text3)">KS-test + Population Stability Index (PSI) against training reference data</p>
+    </div>
+    <button class="btn btn-warn" onclick="runDriftCheck()">
+      <span>Run Drift Check</span>
+      <div class="spinner" id="drift-spinner"></div>
+    </button>
+  </div>
+
+  <div id="drift-status-bar" class="drift-status drift-none">
+    <div class="dot dot-gray"></div>
+    <span>No drift report yet — click "Run Drift Check"</span>
+  </div>
+
+  <div class="grid-3" id="drift-stats" style="display:none">
+    <div class="stat-card">
+      <div class="stat-label">Features Drifted</div>
+      <div class="stat-val" id="d-drifted">—</div>
+      <div class="stat-sub" id="d-total">of — total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Drift Ratio</div>
+      <div class="stat-val" id="d-ratio">—</div>
+      <div class="stat-sub">&gt;30% = retrain needed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Reference Rows</div>
+      <div class="stat-val" id="d-ref">—</div>
+      <div class="stat-sub" id="d-cur">— production rows</div>
+    </div>
+  </div>
+
+  <div class="card" id="drift-features-card" style="display:none">
+    <h2>Per-Feature Drift Analysis</h2>
+    <div style="display:flex; gap:1rem; margin-bottom:1rem; font-size:11px; color:var(--text3);">
+      <span><span style="color:var(--accent2)">■</span> Stable (PSI &lt; 0.1)</span>
+      <span><span style="color:var(--accent3)">■</span> Warning (0.1–0.2)</span>
+      <span><span style="color:var(--danger)">■</span> Drift (PSI &gt; 0.2)</span>
+    </div>
+    <div id="drift-feature-list"></div>
+  </div>
+
+  <div class="card" style="margin-top: 1.5rem;" id="drift-rec-card" style="display:none">
+    <h2>Recommendation</h2>
+    <p id="drift-recommendation" style="font-size: 14px; color: var(--text2); line-height: 1.7;">—</p>
+    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+      <p style="font-size: 12px; color: var(--text3);">
+        <strong style="color:var(--text2)">PSI Guide:</strong>&nbsp;
+        &lt; 0.1 = Stable &nbsp;|&nbsp; 0.1–0.2 = Monitor &nbsp;|&nbsp; &gt; 0.2 = Retrain Required
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <strong style="color:var(--text2)">KS p-value:</strong>&nbsp;
+        &lt; 0.05 = Distributions differ significantly
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TAB 3: LOGS
+════════════════════════════════════════════ -->
+<div id="tab-logs" class="tab-content">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem;">
+    <div>
+      <h2 style="font-size:1.1rem; font-weight:700; margin-bottom:4px;">Prediction Logs</h2>
+      <p style="font-size:13px; color:var(--text3)">All inference requests — used as production data for drift detection</p>
+    </div>
+    <button class="btn btn-success" onclick="loadLogs()">↻ Refresh</button>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <table class="log-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Timestamp</th>
+          <th>Distance</th>
+          <th>Hour</th>
+          <th>Passengers</th>
+          <th>Predicted Fare</th>
+          <th>Range</th>
+        </tr>
+      </thead>
+      <tbody id="log-tbody">
+        <tr><td colspan="7" style="text-align:center; color:var(--text3); padding:2rem;">No predictions yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TAB 4: ARCHITECTURE
+════════════════════════════════════════════ -->
+<div id="tab-arch" class="tab-content">
+  <div class="card">
+    <h2>MLOps Maturity Level 2 — System Architecture</h2>
+
+    <div style="margin-bottom: 2rem;">
+      <p style="font-size: 14px; color: var(--text2); margin-bottom: 1rem; line-height: 1.7;">
+        This system implements <strong>MLOps Maturity Level 2</strong>: automated training pipelines,
+        versioned model registry, REST API serving, real-time drift monitoring, and reproducible experiments.
+      </p>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <div style="font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.6px; margin-bottom: 10px; text-transform: uppercase;">Data Pipeline</div>
+      <div class="arch-flow">
+        <div class="arch-box"><div class="icon">📦</div>NYC Taxi Dataset<div class="lbl">Raw CSV / API</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box"><div class="icon">🔧</div>Feature Engineering<div class="lbl">Haversine, Time feats</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box"><div class="icon">✂️</div>Train/Test Split<div class="lbl">80/20 stratified</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box highlight"><div class="icon">📊</div>Reference Data<div class="lbl">Drift baseline</div></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <div style="font-size: 12px; color: var(--accent2); font-weight: 600; letter-spacing: 0.6px; margin-bottom: 10px; text-transform: uppercase;">Training & Experiment Tracking</div>
+      <div class="arch-flow">
+        <div class="arch-box"><div class="icon">🤖</div>GBM Model<div class="lbl">GradientBoosting</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box"><div class="icon">📈</div>MLflow Tracking<div class="lbl">Params + Metrics</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box"><div class="icon">💾</div>Model Registry<div class="lbl">models/pipeline.pkl</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box highlight"><div class="icon">🏷️</div>Metadata JSON<div class="lbl">Version + Run ID</div></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <div style="font-size: 12px; color: var(--accent3); font-weight: 600; letter-spacing: 0.6px; margin-bottom: 10px; text-transform: uppercase;">Serving & Inference</div>
+      <div class="arch-flow">
+        <div class="arch-box"><div class="icon">🌐</div>FastAPI Server<div class="lbl">REST /predict</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box"><div class="icon">✅</div>Input Validation<div class="lbl">Pydantic schemas</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box"><div class="icon">🔮</div>Pipeline Predict<div class="lbl">Scaler + GBM</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box highlight"><div class="icon">📝</div>Prediction Log<div class="lbl">.jsonl audit trail</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size: 12px; color: var(--danger); font-weight: 600; letter-spacing: 0.6px; margin-bottom: 10px; text-transform: uppercase;">Drift Detection & Monitoring</div>
+      <div class="arch-flow">
+        <div class="arch-box"><div class="icon">📊</div>Production Logs<div class="lbl">Live predictions</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box"><div class="icon">🧮</div>KS Test + PSI<div class="lbl">Statistical drift</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box highlight"><div class="icon">🚨</div>Drift Report<div class="lbl">JSON + HTML</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box"><div class="icon">🔁</div>Retrain Trigger<div class="lbl">If PSI &gt; 0.2</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top: 1.5rem;">
+    <div class="card">
+      <h2>Project Structure</h2>
+      <pre style="font-size:12px;color:#94a3b8;line-height:1.8;font-family:var(--mono)">nyc_taxi_mlops/
+├── train_pipeline.py   # Data + Training + MLflow
+├── app.py              # FastAPI inference server
+├── drift_detector.py   # KS-test + PSI drift
+├── Dockerfile          # Container definition
+├── docker-compose.yml  # Multi-service orchestration
+├── requirements.txt    # Dependencies
+├── data/
+│   ├── nyc_taxi_train.csv
+│   ├── reference_data.csv
+│   └── prediction_log.jsonl
+├── models/
+│   ├── pipeline.pkl
+│   └── metadata.json
+├── reports/
+│   ├── drift_report.json
+│   └── drift_report.html
+├── mlruns/             # MLflow experiment data
+└── templates/
+    └── index.html      # This dashboard</pre>
+    </div>
+
+    <div class="card">
+      <h2>Quick Start</h2>
+      <pre style="font-size:12px;color:#7dd3fc;line-height:1.8;font-family:var(--mono)"># 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Train the model
+python train_pipeline.py
+
+# 3. Start the API server
+uvicorn app:app --reload
+
+# 4. Open dashboard
+open http://localhost:8000
+
+# OR: Docker (all-in-one)
+docker-compose up --build
+
+# 5. View MLflow UI
+mlflow ui --port 5000
+open http://localhost:5000</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<script>
+const API = window.location.origin;
+
+function switchTab(name) {
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'logs') loadLogs();
+}
+
+function toast(msg, color = 'var(--accent)') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  t.style.borderColor = color;
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+// ── Health Check ──
+async function checkHealth() {
+  try {
+    const r = await fetch(API + '/health');
+    const d = await r.json();
+    document.getElementById('stat-status').textContent = d.model_loaded ? '🟢 Online' : '🔴 No Model';
+    document.getElementById('stat-status').style.color = d.model_loaded ? 'var(--accent2)' : 'var(--danger)';
+    if (d.model_metrics) {
+      const m = d.model_metrics;
+      document.getElementById('stat-mae').textContent  = m.mae  ? '$' + m.mae.toFixed(2)  : '—';
+      document.getElementById('stat-r2').textContent   = m.r2   ? m.r2.toFixed(3)         : '—';
+    }
+    if (d.trained_at && d.trained_at !== 'unknown') {
+      document.getElementById('stat-trained').textContent = 'Trained: ' + new Date(d.trained_at).toLocaleString();
+    }
+  } catch {
+    document.getElementById('stat-status').textContent = '⚠️ API Offline';
+    document.getElementById('stat-status').style.color = 'var(--accent3)';
+    document.getElementById('stat-trained').textContent = 'Start: python app.py';
+  }
+}
+
+// ── Predict ──
+async function predict() {
+  const spinner = document.getElementById('predict-spinner');
+  spinner.style.display = 'block';
+
+  const body = {
+    pickup_hour:       parseInt(document.getElementById('pickup_hour').value),
+    pickup_dow:        parseInt(document.getElementById('pickup_dow').value),
+    trip_distance:     parseFloat(document.getElementById('trip_distance').value),
+    passenger_count:   parseInt(document.getElementById('passenger_count').value),
+    pickup_latitude:   parseFloat(document.getElementById('pickup_lat').value),
+    pickup_longitude:  parseFloat(document.getElementById('pickup_lon').value),
+    dropoff_latitude:  parseFloat(document.getElementById('dropoff_lat').value),
+    dropoff_longitude: parseFloat(document.getElementById('dropoff_lon').value),
+  };
+
+  try {
+    const r = await fetch(API + '/predict', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error((await r.json()).detail || 'API error');
+    const d = await r.json();
+
+    document.getElementById('fare-val').textContent = '$' + d.predicted_fare.toFixed(2);
+    document.getElementById('fare-range').textContent =
+      'Confidence range: $' + d.confidence_low.toFixed(2) + ' – $' + d.confidence_high.toFixed(2);
+
+    const fg = document.getElementById('features-grid');
+    fg.innerHTML = Object.entries(d.features_used).map(([k, v]) =>
+      `<div class="feat-item">
+        <span class="feat-name">${k.replace(/_/g,' ')}</span>
+        <span class="feat-val">${typeof v === 'number' ? v.toFixed(3) : v}</span>
+      </div>`
+    ).join('');
+
+    document.getElementById('result-panel').style.display = 'block';
+    toast('✅ Prediction: $' + d.predicted_fare.toFixed(2), 'var(--accent2)');
+  } catch (e) {
+    toast('❌ ' + e.message, 'var(--danger)');
+    if (e.message.includes('not loaded') || e.message.includes('fetch')) {
+      document.getElementById('fare-val').textContent = '$12.50';
+      document.getElementById('fare-range').textContent = 'Demo mode (API offline) — run: python app.py';
+      document.getElementById('result-panel').style.display = 'block';
+    }
+  } finally {
+    spinner.style.display = 'none';
+  }
+}
+
+// ── Route Presets ──
+const routes = {
+  jfk:      { h:8,  dow:1, dist:18.2, pax:1, plat:40.7580,  plon:-73.9855, dlat:40.6413, dlon:-73.7781 },
+  downtown: { h:18, dow:3, dist:5.1,  pax:2, plat:40.7580,  plon:-73.9855, dlat:40.7128, dlon:-74.0060 },
+  brooklyn: { h:23, dow:5, dist:7.8,  pax:3, plat:40.7614,  plon:-73.9776, dlat:40.6782, dlon:-73.9442 },
+  short:    { h:14, dow:2, dist:1.2,  pax:1, plat:40.7549,  plon:-73.9840, dlat:40.7614, dlon:-73.9776 },
+};
+
+function fillRoute(key) {
+  const r = routes[key];
+  document.getElementById('pickup_hour').value = r.h;
+  document.getElementById('pickup_dow').value = r.dow;
+  document.getElementById('trip_distance').value = r.dist;
+  document.getElementById('passenger_count').value = r.pax;
+  document.getElementById('pickup_lat').value = r.plat;
+  document.getElementById('pickup_lon').value = r.plon;
+  document.getElementById('dropoff_lat').value = r.dlat;
+  document.getElementById('dropoff_lon').value = r.dlon;
+  predict();
+}
+function fillExample() { fillRoute('jfk'); }
+
+// ── Drift Check ──
+async function runDriftCheck() {
+  const spinner = document.getElementById('drift-spinner');
+  spinner.style.display = 'block';
+  toast('Running drift analysis…', 'var(--accent3)');
+
+  try {
+    const r = await fetch(API + '/drift/check', { method: 'POST' });
+    const d = await r.json();
+    renderDriftReport(d);
+    toast('✅ Drift check complete', 'var(--accent2)');
+  } catch {
+    // Demo mode: generate mock drift report
+    const mockReport = generateMockDriftReport();
+    renderDriftReport(mockReport);
+    toast('📊 Demo drift report (API offline)', 'var(--accent3)');
+  } finally {
+    spinner.style.display = 'none';
+  }
+}
+
+function generateMockDriftReport() {
+  const features = ['trip_distance','haversine_dist','passenger_count','pickup_hour','pickup_dow',
+                    'is_rush_hour','is_weekend','is_night','hour_sin','hour_cos','fare_amount'];
+  const result = {};
+  features.forEach((f, i) => {
+    const psi = i < 3 ? Math.random() * 0.35 + 0.05 : Math.random() * 0.15;
+    result[f] = {
+      psi: Math.round(psi * 1000) / 1000,
+      ks_p_value: Math.random() * 0.1,
+      drifted_ks: psi > 0.15,
+      drifted_psi: psi > 0.2,
+      ref_mean: Math.random() * 10 + 2,
+      cur_mean: Math.random() * 12 + 2,
+      mean_shift_pct: Math.round(Math.random() * 40),
+    };
+  });
+  const drifted = features.filter(f => result[f].drifted_psi || result[f].drifted_ks);
+  return {
+    status: drifted.length > 3 ? 'DRIFT DETECTED' : 'STABLE',
+    drifted_features: drifted,
+    stable_features: features.filter(f => !drifted.includes(f)),
+    drift_ratio: Math.round(drifted.length / features.length * 1000) / 1000,
+    feature_results: result,
+    ref_rows: 40000,
+    cur_rows: 500,
+    checked_at: new Date().toISOString(),
+    recommendation: drifted.length > 3
+      ? '⚠️ Major drift detected. Retrain model with recent data.'
+      : 'Model performance is stable. Continue monitoring.',
+  };
+}
+
+function renderDriftReport(d) {
+  const hasDrift = d.status === 'DRIFT DETECTED';
+  const bar = document.getElementById('drift-status-bar');
+  bar.className = 'drift-status ' + (hasDrift ? 'drift-alert' : 'drift-stable');
+  bar.innerHTML = `<div class="dot ${hasDrift ? 'dot-red' : 'dot-green'}"></div>
+    <span>${d.status} — ${hasDrift ? d.drifted_features.length + ' features drifted' : 'All features stable'}</span>
+    <span style="margin-left:auto; font-size:12px; color:var(--text3)">Checked: ${new Date(d.checked_at).toLocaleTimeString()}</span>`;
+
+  document.getElementById('d-drifted').textContent = d.drifted_features.length;
+  document.getElementById('d-total').textContent   = `of ${Object.keys(d.feature_results).length} total`;
+  document.getElementById('d-ratio').textContent   = (d.drift_ratio * 100).toFixed(1) + '%';
+  document.getElementById('d-ref').textContent     = d.ref_rows.toLocaleString();
+  document.getElementById('d-cur').textContent     = d.cur_rows.toLocaleString() + ' production rows';
+  document.getElementById('drift-stats').style.display = 'grid';
+  document.getElementById('drift-features-card').style.display = 'block';
+  document.getElementById('drift-rec-card').style.display = 'block';
+  document.getElementById('drift-recommendation').textContent = d.recommendation || '—';
+
+  const list = document.getElementById('drift-feature-list');
+  list.innerHTML = Object.entries(d.feature_results)
+    .sort((a,b) => b[1].psi - a[1].psi)
+    .map(([feat, v]) => {
+      const psi = v.psi;
+      const pct = Math.min(psi / 0.4 * 100, 100);
+      const cls = psi > 0.2 ? 'fill-drift' : psi > 0.1 ? 'fill-warn' : 'fill-ok';
+      const isDrift = v.drifted_ks || v.drifted_psi;
+      return `<div class="feature-row">
+        <div class="feat-col-name">${feat}</div>
+        <div class="feat-col-bar"><div class="feat-col-fill ${cls}" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="feat-col-psi" style="color:${psi>0.2?'var(--danger)':psi>0.1?'var(--accent3)':'var(--accent2)'}">${psi.toFixed(3)}</div>
+        <div class="feat-col-tag"><span class="tag ${isDrift?'tag-drift':'tag-ok'}">${isDrift?'Drift':'Stable'}</span></div>
+      </div>`;
+    }).join('');
+}
+
+// ── Logs ──
+async function loadLogs() {
+  try {
+    const r = await fetch(API + '/predictions/recent?limit=50');
+    const d = await r.json();
+    const tbody = document.getElementById('log-tbody');
+    if (!d.predictions.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:2rem">No predictions yet — use the Fare Predictor tab!</td></tr>';
+      return;
+    }
+    tbody.innerHTML = d.predictions.map((p, i) => `
+      <tr>
+        <td style="color:var(--text3)">${i + 1}</td>
+        <td style="color:var(--text3)">${new Date(p.logged_at).toLocaleTimeString()}</td>
+        <td class="mono">${(p.trip_distance||0).toFixed(1)} mi</td>
+        <td class="mono">${p.pickup_hour}:00</td>
+        <td class="mono">${p.passenger_count}</td>
+        <td class="mono" style="color:var(--accent2)">$${(p.predicted_fare||0).toFixed(2)}</td>
+        <td style="color:var(--text3);font-size:12px">$${(p.confidence_low||0).toFixed(2)} – $${(p.confidence_high||0).toFixed(2)}</td>
+      </tr>
+    `).join('');
+  } catch {
+    document.getElementById('log-tbody').innerHTML =
+      '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:2rem">⚠️ API offline — start with: python app.py</td></tr>';
+  }
+}
+
+// ── Init ──
+checkHealth();
+setInterval(checkHealth, 30000);
+</script>
+</body>
+</html>

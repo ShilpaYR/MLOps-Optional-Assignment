@@ -1,0 +1,90 @@
+<svg viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
+<rect width="680" height="380" rx="10" fill="#0d1117"/>
+<rect x="0" y="0" width="680" height="44" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<rect x="0" y="34" width="680" height="10" fill="#161b22"/>
+<text x="20" y="25" fill="#f0f6fc" font-size="14" font-weight="600" font-family="sans-serif">Drift Detection Monitor</text>
+<text x="20" y="38" fill="#8b949e" font-size="10" font-family="sans-serif">KS-test + PSI — Reference vs Production data</text>
+<rect x="590" y="10" width="78" height="22" rx="11" fill="#1a0f0f" stroke="#ef4444" stroke-width="1"/>
+<circle cx="603" cy="21" r="4" fill="#ef4444"/>
+<text x="620" y="25" fill="#ef4444" font-size="10" font-weight="600" font-family="sans-serif">DRIFT DETECTED</text>
+<rect x="12" y="58" width="152" height="55" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="22" y="74" fill="#8b949e" font-size="10" font-family="sans-serif">FEATURES DRIFTED</text>
+<text x="22" y="97" fill="#f0f6fc" font-size="24" font-weight="700" font-family="monospace">7</text>
+<text x="22" y="108" fill="#8b949e" font-size="10" font-family="sans-serif">of 11 total</text>
+<rect x="172" y="58" width="152" height="55" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="182" y="74" fill="#8b949e" font-size="10" font-family="sans-serif">DRIFT RATIO</text>
+<text x="182" y="97" fill="#ef4444" font-size="24" font-weight="700" font-family="monospace">63.6%</text>
+<text x="182" y="108" fill="#8b949e" font-size="10" font-family="sans-serif">&gt;30% = retrain needed</text>
+<rect x="332" y="58" width="152" height="55" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="342" y="74" fill="#8b949e" font-size="10" font-family="sans-serif">REFERENCE ROWS</text>
+<text x="342" y="97" fill="#f0f6fc" font-size="24" font-weight="700" font-family="monospace">40K</text>
+<text x="342" y="108" fill="#8b949e" font-size="10" font-family="sans-serif">500 production rows</text>
+<rect x="492" y="58" width="176" height="55" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="502" y="74" fill="#8b949e" font-size="10" font-family="sans-serif">RECOMMENDATION</text>
+<text x="502" y="92" fill="#f59e0b" font-size="11" font-weight="600" font-family="sans-serif">Retrain immediately</text>
+<text x="502" y="108" fill="#8b949e" font-size="10" font-family="sans-serif">Major drift detected</text>
+<rect x="12" y="124" width="656" height="246" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="24" y="144" fill="#8b949e" font-size="10" font-weight="600" font-family="sans-serif">PER-FEATURE DRIFT ANALYSIS (PSI)</text>
+<text x="440" y="144" fill="#10b981" font-size="9" font-family="sans-serif">■ Stable &lt;0.1</text>
+<text x="510" y="144" fill="#f59e0b" font-size="9" font-family="sans-serif">■ Warning 0.1-0.2</text>
+<text x="594" y="144" fill="#ef4444" font-size="9" font-family="sans-serif">■ Drift &gt;0.2</text>
+
+<!-- Feature rows -->
+<!-- trip_distance - drifted -->
+<text x="24" y="167" fill="#8b949e" font-size="11" font-family="monospace">trip_distance</text>
+<rect x="150" y="158" width="430" height="6" rx="3" fill="#1a2235"/>
+<rect x="150" y="158" width="366" height="6" rx="3" fill="#ef4444"/>
+<text x="590" y="167" fill="#ef4444" font-size="11" font-family="monospace">0.341</text>
+<rect x="640" y="155" width="20" height="14" rx="7" fill="#2d1f1f"/>
+<text x="650" y="165" text-anchor="middle" fill="#ef4444" font-size="9" font-family="sans-serif">Drift</text>
+
+<!-- fare_amount - drifted -->
+<text x="24" y="192" fill="#8b949e" font-size="11" font-family="monospace">fare_amount</text>
+<rect x="150" y="183" width="430" height="6" rx="3" fill="#1a2235"/>
+<rect x="150" y="183" width="322" height="6" rx="3" fill="#ef4444"/>
+<text x="590" y="192" fill="#ef4444" font-size="11" font-family="monospace">0.299</text>
+<rect x="640" y="180" width="20" height="14" rx="7" fill="#2d1f1f"/>
+<text x="650" y="190" text-anchor="middle" fill="#ef4444" font-size="9" font-family="sans-serif">Drift</text>
+
+<!-- pickup_hour - drifted -->
+<text x="24" y="217" fill="#8b949e" font-size="11" font-family="monospace">pickup_hour</text>
+<rect x="150" y="208" width="430" height="6" rx="3" fill="#1a2235"/>
+<rect x="150" y="208" width="280" height="6" rx="3" fill="#ef4444"/>
+<text x="590" y="217" fill="#ef4444" font-size="11" font-family="monospace">0.261</text>
+<rect x="640" y="205" width="20" height="14" rx="7" fill="#2d1f1f"/>
+<text x="650" y="215" text-anchor="middle" fill="#ef4444" font-size="9" font-family="sans-serif">Drift</text>
+
+<!-- is_night - warning -->
+<text x="24" y="242" fill="#8b949e" font-size="11" font-family="monospace">is_night</text>
+<rect x="150" y="233" width="430" height="6" rx="3" fill="#1a2235"/>
+<rect x="150" y="233" width="172" height="6" rx="3" fill="#f59e0b"/>
+<text x="590" y="242" fill="#f59e0b" font-size="11" font-family="monospace">0.160</text>
+<rect x="636" y="230" width="28" height="14" rx="7" fill="#2d2210"/>
+<text x="650" y="240" text-anchor="middle" fill="#f59e0b" font-size="9" font-family="sans-serif">Warn</text>
+
+<!-- passenger_count - stable -->
+<text x="24" y="267" fill="#8b949e" font-size="11" font-family="monospace">passenger_count</text>
+<rect x="150" y="258" width="430" height="6" rx="3" fill="#1a2235"/>
+<rect x="150" y="258" width="64" height="6" rx="3" fill="#10b981"/>
+<text x="590" y="267" fill="#10b981" font-size="11" font-family="monospace">0.059</text>
+<rect x="636" y="255" width="28" height="14" rx="7" fill="#0f2d1f"/>
+<text x="650" y="265" text-anchor="middle" fill="#10b981" font-size="9" font-family="sans-serif">OK</text>
+
+<!-- pickup_dow - stable -->
+<text x="24" y="292" fill="#8b949e" font-size="11" font-family="monospace">pickup_dow</text>
+<rect x="150" y="283" width="430" height="6" rx="3" fill="#1a2235"/>
+<rect x="150" y="283" width="43" height="6" rx="3" fill="#10b981"/>
+<text x="590" y="292" fill="#10b981" font-size="11" font-family="monospace">0.040</text>
+<rect x="636" y="280" width="28" height="14" rx="7" fill="#0f2d1f"/>
+<text x="650" y="290" text-anchor="middle" fill="#10b981" font-size="9" font-family="sans-serif">OK</text>
+
+<!-- is_weekend - stable -->
+<text x="24" y="317" fill="#8b949e" font-size="11" font-family="monospace">is_weekend</text>
+<rect x="150" y="308" width="430" height="6" rx="3" fill="#1a2235"/>
+<rect x="150" y="308" width="22" height="6" rx="3" fill="#10b981"/>
+<text x="590" y="317" fill="#10b981" font-size="11" font-family="monospace">0.020</text>
+<rect x="636" y="305" width="28" height="14" rx="7" fill="#0f2d1f"/>
+<text x="650" y="315" text-anchor="middle" fill="#10b981" font-size="9" font-family="sans-serif">OK</text>
+
+<text x="24" y="355" fill="#8b949e" font-size="11" font-family="sans-serif">Recommendation: Major drift detected across multiple features. Retrain model immediately.</text>
+</svg>
