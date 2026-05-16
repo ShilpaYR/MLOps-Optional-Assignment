@@ -4,6 +4,18 @@
 ![Dashboard](screenshots/dashboard_predict.svg)
 
 ---
+## 🎬 Video Walkthrough
+ 
+[![Video Walkthrough](https://img.shields.io/badge/YouTube-Video%20Walkthrough-red?style=for-the-badge&logo=youtube)](https://youtu.be/sB06e-Q1W9Y)
+ 
+▶️ **[Click here to watch the full code + system demo walkthrough](https://youtu.be/sB06e-Q1W9Y)**
+ 
+The video covers:
+- Code walkthrough — `train_model.py`, `app.py`, `drift_detection.py`
+- Live inference website demo
+- Drift detection in action
+- MLflow experiment tracking
+
 
 ## What This Project Does
 
@@ -38,6 +50,7 @@ Demonstrates MLOps Maturity Level 2 with automated training, model versioning, l
 | Target drift detection | ✅ | `drift_detection.py` |
 | Drift report | ✅ | `drift_report.json` |
 | Containerized deployment | ✅ | `Dockerfile` + `docker-compose.yml` |
+
 
 ---
 
